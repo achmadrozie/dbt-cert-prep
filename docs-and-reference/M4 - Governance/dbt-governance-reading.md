@@ -345,6 +345,10 @@ Step 4: `DROP TABLE dev.fact_order_item_v1;` (and in every other schema that has
 
 **Breaking** (**Docs**): removing a column, changing a type, removing or changing a constraint, or removing a contracted model. Adding a column is not.
 
+**Mental model:** the contract checks today's SQL against today's YAML; `--state` checks today's promise against the earlier one. The contract has no memory, the baseline manifest is the memory.
+
+**Ideal setup:** run the `--state` comparison in CI against the last production manifest, and make that check required before merge.
+
 Only a comparison with an earlier manifest (`--state`) detects it:
 
 | Case: type changed in **both** SQL and YAML | Result (**Observed**) |
@@ -352,6 +356,33 @@ Only a comparison with an earlier manifest (`--state`) detects it:
 | No `--state` | builds fine, nobody notices |
 | `--state`, model **not** versioned | warning only |
 | `--state`, model **versioned** | error: "Breaking change to contract" |
+
+**Syntax**
+
+```bash
+dbt ls -s state:modified --state ./prod-artifacts       # list what changed
+dbt ls -s state:modified+ --state ./prod-artifacts      # plus everything downstream
+dbt build -s state:modified+ --state ./prod-artifacts   # then run it
+```
+
+| Part | Meaning |
+|---|---|
+| `ls` | lists resources only; runs nothing, does not touch the warehouse |
+| `-s state:modified` | the question: what changed? |
+| `+` | include downstream |
+| `--state <folder>` | the baseline: a folder with an earlier `manifest.json`, normally from the last prod run |
+
+`state:modified` without `--state` fails: there is nothing to compare with.
+
+**Example error** (`amount_delta` on `fact_order_item` v2):
+
+```
+While comparing to previous project state, dbt detected a breaking change to an enforced contract.
+    - Columns with data_type changes:
+      - amount_delta (decimal(18,2) -> double)
+```
+
+**No contract, no protection:** a model that never had `contract: enforced: true` gets no breaking-change error. `state:modified` still lists it as changed, but nothing stops a type change. Removing an enforced contract is itself a breaking change (**Docs**).
 
 ---
 
