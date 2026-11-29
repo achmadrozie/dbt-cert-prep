@@ -55,6 +55,7 @@ sources -> staging -> intermediate -> core / marts -> BI, AI agent
 - Constraints do not work on views, and my staging and intermediate models are views.
 - Sources cannot have a contract.
 - The rule is **who depends on it**, not the layer name: an intermediate model used by another team deserves a contract.
+- Contracts act as a "Saklar Utama" to the Constraints: without it, the constraints act as syntax only (no function).
 
 Analogy: ingredients are checked at the kitchen door (tests); the promised menu is on the guest's table (contract).
 
@@ -98,6 +99,8 @@ Rules (**Docs**):
 **Observed:** a wrong type or an undeclared column stops the build with a table showing `definition_type` vs `contract_type`.
 
 ### Constraints (Ensure Values)
+
+Contracts act as a "Saklar Utama" to the Constraints: without it, the constraints act as syntax only (no function).
 
 Rules the **database** applies while writing: `not_null`, `unique`, `primary_key`, `foreign_key`, `check`. They need an enforced contract, and only work on tables and incrementals (**Docs**).
 

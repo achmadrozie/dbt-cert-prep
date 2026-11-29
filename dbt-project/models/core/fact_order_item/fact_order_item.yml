@@ -9,9 +9,20 @@ models:
       - v: 2
         config:
           alias: fact_order_item
+        columns:
+          - include: all
+            exclude: [line_amount_delta]
+          - name: amount_delta
+            data_type: decimal(18,2)
+    config:
+      contract:
+        enforced: true
     columns:
       - name: order_item_id
+        data_type: bigint
         description: '{{ doc("fact_order_item_order_item_id") }}'
+        constraints:
+          - type: not_null
         data_tests:
           - unique
           - not_null:
@@ -22,7 +33,10 @@ models:
                 warn_if: ">0"
                 error_if: ">3"
       - name: order_id
+        data_type: bigint
         description: '{{ doc("fact_order_item_order_id") }}'
+        constraints:
+          - type: not_null
         data_tests:
           - not_null
           - relationships:
@@ -30,7 +44,10 @@ models:
                 to: ref('fact_order')
                 field: order_id
       - name: restaurant_id
+        data_type: bigint
         description: '{{ doc("fact_order_item_restaurant_id") }}'
+        constraints:
+          - type: not_null
         data_tests:
           - not_null
           - relationships:
@@ -38,7 +55,10 @@ models:
                 to: ref('dim_restaurant')
                 field: restaurant_id
       - name: food_id
+        data_type: varchar
         description: '{{ doc("fact_order_item_food_id") }}'
+        constraints:
+          - type: not_null
         data_tests:
           - not_null
           - relationships:
@@ -46,20 +66,26 @@ models:
                 to: ref('dim_food')
                 field: food_id
       - name: order_ts
+        data_type: timestamp
         description: '{{ doc("fact_order_item_order_ts") }}'
         data_tests:
           - not_null
       - name: order_date
+        data_type: date
         description: '{{ doc("fact_order_item_order_date") }}'
         data_tests:
           - not_null
       - name: city
+        data_type: varchar
         description: '{{ doc("fact_order_item_city") }}'
       - name: price
+        data_type: decimal(18,2)
         description: '{{ doc("fact_order_item_price") }}'
       - name: quantity
+        data_type: bigint
         description: '{{ doc("fact_order_item_quantity") }}'
       - name: line_amount
+        data_type: decimal(18,2)
         description: '{{ doc("fact_order_item_line_amount") }}'
         data_tests:
           - assert_sum_matches:
@@ -67,8 +93,10 @@ models:
                 compare_model: ref('int_order_item_rollup')
                 compare_column: item_line_amount
       - name: calculated_line_amount
+        data_type: decimal(18,2)
         description: '{{ doc("fact_order_item_calculated_line_amount") }}'
       - name: line_amount_delta
+        data_type: decimal(18,2)
         description: '{{ doc("fact_order_item_line_amount_delta") }}'
 
 semantic_models:
