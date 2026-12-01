@@ -23,6 +23,14 @@ Last updated: 2026-12-01
 - Practice questions written by an AI can be wrong: reproduce or check the docs when one looks odd.
 - Sat light/off, Sun off.
 
+## Tonight's plan (Tue 1 Dec, expectation, not a debt if unfinished)
+- [ ] Gather A3 pages on Jinja and macros.
+- [ ] Gather A3 pages on materializations.
+- [ ] Align the materialization pages with the latest notes.
+- [ ] Gather notes on incremental.
+- [ ] Crystallize clone vs defer: my personal notes vs what actually happened in the implementation.
+- [ ] Ngaji.
+
 ## Decisions
 - 2026-11-21: CI data = small consistent sample, not clone/defer. Reason: "prod" is a DuckDB file on my laptop, so a CI runner cannot reach it (clone = view of `main.X` in the same file). `scripts/make_ci_sample.sql` (run in-memory, never locks `dbt.duckdb`) picks 1000 orders by `hash(order_id)` and filters children by parent keys; output `ci/seeds/*.csv` (~750 KB, 0 orphans). Rehearsal in a clean copy (profile in scratch, sample copied into `seeds/`): `dbt build` PASS=147 ERROR=0 in ~5s. Not covered: edge cases, values at full scale.
 - 2026-11-21: Lint = `.sqlfluff` (duckdb, jinja, leading commas, max line 120, excluded ST06/ST07/AL01/AL09/RF04 as style or would change output) + `.sqlfluffignore` (target, dbt_packages, logs, analyses). CI command should be explicit: `sqlfluff lint models tests`. `analyses/` skipped because jinja templater cannot render `audit_helper`.
@@ -49,6 +57,8 @@ Last updated: 2026-12-01
 - OMSA Spring 2027 (class starts 11 Jan 2027): finish the cert before that.
 
 ## Short log
+- 2026-12-01 (late): Clone/defer check 3/5. Correct: clone source and destination, skip vs `--full-refresh`, old rows keep old logic. Missed: a parent already in `dev` is not deferred (unless `--favor-state`); defer never creates parent tables. Recheck both before Drill 2.
+- 2026-12-01 (evening): Reviewed clone vs defer. Clarified: clone creates objects under the same name in the target schema; `--defer` only redirects unselected parent refs; incremental runs do not recompute old rows after a logic change; `on_schema_change` has four values. Exercise questions 2 and 3 not done. Stopped to sleep. Other items in tonight's plan can move; next action unchanged.
 - 2026-12-01: M4 closed. Exposure added (`depends_on` without `ref()` parses but links nothing). Wrote my own M4 notes; mixed up contract and constraint at first, correct on the retest. Tested a model replacement with `state:modified+ --defer`: builds fine (a practice question said otherwise and was wrong).
 - 2026-11-30 (about 04:45-06:00): Loop A and B closed. `fact_order_item` contract green 28/28, forced NULL rejected by the constraint. `--state` showed "breaking change to an enforced contract" (`amount_delta` decimal -> double) while `build` stayed green. Learned: shared column list applies to every version. Still shaky: contract alone (warning) vs contract + versions (error), and the transition steps for a breaking change. Started before 05:00 (watch sleep).
 - 2026-11-28: Versions section studied and practised on `fact_order_item` (v1/v2, `latest_version`, alias, mart migrated).

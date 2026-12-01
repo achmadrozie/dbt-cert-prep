@@ -321,6 +321,32 @@ Unknown: whether your DuckDB project has a separate production target for refs t
 
 Running a full `dbt build` in dev, then wondering why defer "does nothing". The parents already exist in your schema, so condition 2 fails and you read your own copy, which may be stale.
 
+### `--favor-state`
+
+**Mental model:** a "vote of no confidence" in the copies already sitting in my schema, because they may be stale. It covers only the nodes I did **not** select: for those, trust the state (prod) over my local copy.
+
+**What:** a flag used together with `--defer`. For a node that is **not selected**, `ref()` points to the address in the state manifest **even if a copy exists in your target schema**.
+
+**Why:** plain `--defer` prefers your own copy. An old `dev.stg_orders` from last week would be read silently, and your result would be built on stale data.
+
+**How:**
+
+```bash
+dbt build -s fact_order --defer --favor-state --state ./prod-artifacts
+```
+
+**Case:** you built everything in `dev` last week. Today you change only `fact_order`.
+
+| Command | `fact_order` reads `stg_orders` from |
+|---|---|
+| `--defer` | `dev.stg_orders` (last week's copy) |
+| `--defer --favor-state` | `main.stg_orders` (prod) |
+
+- Selected nodes are still built in, and read from, your schema. If you also changed `stg_orders`, select it too (or use `state:modified+`).
+- It deletes and refreshes nothing: the old `dev.stg_orders` stays there, it is just not read in this run.
+- **Use it when** your schema may hold stale copies. **Skip it when** you deliberately built a parent in `dev` and want to test against it.
+- To see the effect without building: `dbt compile` with the same flags, then check the schema in the compiled SQL.
+
 ---
 
 ## Page 4 · Clone
@@ -384,6 +410,9 @@ dbt clone --state ./prod-artifacts                       # everything
 dbt clone --select fact_order --state ./prod-artifacts   # one model
 dbt clone --state ./prod-artifacts --full-refresh        # recreate existing
 dbt clone --state ./prod-artifacts --threads 50          # clones are independent
+
+# CI pattern: only changed (and downstream) incremental models that already exist in prod
+dbt clone --select state:modified+,config.materialized:incremental,state:old --state ./prod-artifacts
 ```
 
 ### Clone vs defer (Fact)
