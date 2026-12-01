@@ -14,8 +14,12 @@ Last updated: 2026-12-01
 - **Exam: Mon 7 Dec 2026.** Sat 5 Dec light review only, Sunday off.
 - M5 Airflow parked until after the cert (optional). Case study README + Medium after the exam.
 
+## Cert sprint (planned 1 Dec)
+- Daily plan, gate, drill format, and the growing drill log (one file): `docs-and-reference/notes/cert_sprint_plan.md`.
+- Proposed, not yet confirmed: exam Tue 8 Dec instead of Mon 7. Gate decision Fri 4 Dec (both practice tests >=75%, else shift one week).
+
 ## Next action (just one)
-- [ ] Wed 2 Dec: short warm-up on the shaky points (contract alone vs contract + versions; transition steps for a breaking change; why not raise `latest_version` right away; testing a source vs a contract; should `int_order_base` stay `private` if another team uses it). Then plan the 3-5 Dec baseline re-take and practice tests.
+- [ ] Wed 2 Dec: Drill 2 (D1 + documentation), starting from the misses in the Drill log in `docs-and-reference/notes/cert_sprint_plan.md` (baseline 1 Dec: 12.5/20; weakest D1 1/5 and documentation 0.5/2). Also read the study guide and book the exam.
 - Practice questions written by an AI can be wrong: reproduce or check the docs when one looks odd.
 - Sat light/off, Sun off.
 
