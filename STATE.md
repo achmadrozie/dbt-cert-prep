@@ -1,9 +1,9 @@
 # STATE
 
-Last updated: 2026-11-30 (early morning)
+Last updated: 2026-12-01
 
 ## Where I am
-- Active module: **M4 Governance**, branch `m4-data-governance`. Loops A (contract + constraints on `fact_order` and `fact_order_item`), B (versions, `deprecation_date`, `--state` breaking-change error) and C (groups, access) are done. Open: D (exposures), E (PR, merge). M3 closed (PR #1 merged 27 Nov).
+- **M4 Governance closed** (PR #2 merged 1 Dec, CI green): contracts + constraints, versions + deprecation, `--state` breaking-change demo (local), group + private model, one practice exposure. M3 closed (PR #1 merged 27 Nov). Next: M6 cert sprint.
 - M1 Testing depth: **done** per Rozie (19 Nov): unit tests, custom generic tests, singular test, where, warn_if/error_if, store_failures, freshness, quiz 12 Nov, testing strategy draft `m1_testing_strategy.md`, commit "m1 submission". The "still to verify" list in `m1_action_items.md` is an old note, not a current gap. Only open item: confirm the testing strategy file location if a PR is wanted.
 - M0 baseline: done on 3 Nov 2026. Rough score ~3.5/16 (governance, state, and testing weakest). Details in the Project doc `m0-baseline-scorecard`.
 - Unknown: whether PR #0 (README + `profiles.yml.example`) is done.
@@ -15,11 +15,8 @@ Last updated: 2026-11-30 (early morning)
 - M5 Airflow parked until after the cert (optional). Case study README + Medium after the exam.
 
 ## Next action (just one)
-- [ ] Tue 1 Dec at the latest: Loop D (exposures), then Loop E (PR, CI green, merge).
-- Before that: rebuild `fact_order_item` (the `double` demo edit is undone in the files, but the warehouse table was built before that) and commit `STATE.md` + the reading guide.
-- In the M4 PR: record in `docs/ci_strategy.md` that CI does not run `--state`, and fix the "nothing to compare with" wording.
-- After merge: refresh the local `prod-artifacts/manifest.json` from `main` (it was overwritten with a branch manifest for the demo).
-- Open rechecks: should `int_order_base` stay `private` if another team uses it? Why not set `latest_version: 2` as soon as v2 is created?
+- [ ] Wed 2 Dec: short warm-up on the shaky points (contract alone vs contract + versions; transition steps for a breaking change; why not raise `latest_version` right away; testing a source vs a contract; should `int_order_base` stay `private` if another team uses it). Then plan the 3-5 Dec baseline re-take and practice tests.
+- Practice questions written by an AI can be wrong: reproduce or check the docs when one looks odd.
 - Sat light/off, Sun off.
 
 ## Decisions
@@ -48,6 +45,7 @@ Last updated: 2026-11-30 (early morning)
 - OMSA Spring 2027 (class starts 11 Jan 2027): finish the cert before that.
 
 ## Short log
+- 2026-12-01: M4 closed. Exposure added (`depends_on` without `ref()` parses but links nothing). Wrote my own M4 notes; mixed up contract and constraint at first, correct on the retest. Tested a model replacement with `state:modified+ --defer`: builds fine (a practice question said otherwise and was wrong).
 - 2026-11-30 (about 04:45-06:00): Loop A and B closed. `fact_order_item` contract green 28/28, forced NULL rejected by the constraint. `--state` showed "breaking change to an enforced contract" (`amount_delta` decimal -> double) while `build` stayed green. Learned: shared column list applies to every version. Still shaky: contract alone (warning) vs contract + versions (error), and the transition steps for a breaking change. Started before 05:00 (watch sleep).
 - 2026-11-28: Versions section studied and practised on `fact_order_item` (v1/v2, `latest_version`, alias, mart migrated).
 - 2026-11-27 (late afternoon): Loop C done. Hit and fixed: `groups:` typo (silently ignored, gave "private to the '' group"), owner must be an object, `private` on `fact_order` blocked the marts. Versions notes moved into section 2 of the governance guide. Studied past the ~15:00 limit (stopped about 16:35).
