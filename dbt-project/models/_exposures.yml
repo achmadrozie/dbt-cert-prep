@@ -1,0 +1,8 @@
+exposures:
+  - name: restaurant_app
+    type: application
+    description: Provide information for restaurant details, just a demo not a real app.
+    owner:
+      name: Achmad Rozie
+    depends_on:
+      - ref('mart_delivery_city_hour_utc')
