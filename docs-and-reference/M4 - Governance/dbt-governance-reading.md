@@ -6,7 +6,47 @@ Tags: **Docs** = official dbt documentation. **Observed** = tested on 27 Nov 202
 
 ## My notes (read this first)
 
-_(empty: write in my own words after each section)_
+### Contract vs constraint vs data test
+
+- The main difference: contract and constraint act **before** or while it is written, while  a data test runs **after** the model is built; They are data governance that complements data tests.
+- **Contract** is the parent of constraint (`enforced: true`). It checks column names and data types; column order is not covered.
+- Not every model can have a contract. 
+  - Supported: SQL models materialized as `table`, `view` (names and types only, no constraints) or `incremental` (with `on_schema_change: append_new_columns` or `fail`). 
+  - Not supported: `ephemeral`, materialized views, Python models, sources, seeds, snapshots (**Docs**).
+- **Constraint** checks values (`not_null` (most of platforms only possible to use this), `unique`, `primary_key`, `foreign_key`, `check` + expression). It is only active while the contract is enforced; otherwise it gives no error during the build.
+- **Data tests** are singular or generic (built-in or custom). A **unit test** is not a data test: it checks the logic and the business/expected output of my model.
+- Best fit: ready-to-consume tables (core, mart), where a change can impact downstream.
+- Still shaky: when to use this compared to testing the source. (Source tests guard what comes in; a contract guards the **shape** I give out.)
+
+### Versions and deprecation
+
+- Versions mean **smooth transitioning**. Declared in the model's YAML; the file defaults to `<name>_v<version>.sql`.
+- `latest_version` decides which version an unpinned `ref()` uses. Without it, dbt takes the largest number.
+- `alias` controls the name in the warehouse (e.g. `fact_order_v2` shown as `fact_order`).
+- `include` / `exclude` describe which columns differ in a version.
+- Pin a version with `ref('fact_order', v=1)`.
+- `deprecation_date` only documents and warns.
+- Migration:
+  1. A breaking change is required and may impact downstream.
+  2. Make a v2 of the existing model.
+  3. Announce what changes (renamed or dropped columns) and the deprecation date.
+  4. Consumers move; then I raise `latest_version`. Nothing happens automatically on the date.
+  5. After the date, remove the old version and drop its table by hand. Goal: nothing breaks downstream.
+
+### Access and database grants
+
+- `private`: only models in the same group can `ref()` it. Fits intermediate models.
+- `protected` (default): any model in the same dbt project (the one defined by `dbt_project.yml`).
+- `public`: also models from other dbt projects.
+- Access only controls `ref()`. Who can `SELECT` in the warehouse is controlled by **grants**, so a `public` model can still be denied there.
+- **Grants** are a config that dbt applies in the warehouse when it builds the model, e.g. `config: {grants: {select: ['reporting_role']}}` (**Docs**; not tried here, my DuckDB project has no roles).
+
+### Exposures
+
+- Defined in YAML (e.g. `_exposures.yml`) to record how a model is used downstream, with `ref()` in `depends_on`.
+- Types: `dashboard`, `notebook`, `analysis`, `ml`, `application`.
+- Not every dashboard belongs here; list only the critical ones.
+- Benefit: I can see which listed consumers a change affects (`dbt ls -s model_name+`). There is **no automatic warning**.
 
 ---
 
@@ -199,6 +239,16 @@ Analogy (a form): the contract makes sure there is an "age" field that holds a n
 ## 2 · Versions and deprecation (TRANSITIONING SMOOTHLY)
 
 Tags: **Fact** = observed in my own runs; **Observed** and **Docs** as defined at the top.
+
+| Part | Question it answers |
+|---|---|
+| [2.1 The problem it solves](#21-the-problem-it-solves) | Why do versions exist? |
+| [2.2 When to use a new version](#22-when-to-use-a-new-version) | Is this change breaking? |
+| [2.3 Syntax](#23-syntax) | How do I write it? |
+| [2.4 Three names, three jobs](#24-three-names-three-jobs) | Model, file and table name |
+| [2.5 What I learned](#25-what-i-learned-on-fact_order_item) | What happened on `fact_order_item`? |
+| [2.6 Retiring a version](#26-retiring-a-version) | How do I remove the old one? |
+| [2.7 Breaking changes and contracts](#27-breaking-changes-and-contracts) | How does dbt catch it? |
 
 ### 2.1 The problem it solves
 

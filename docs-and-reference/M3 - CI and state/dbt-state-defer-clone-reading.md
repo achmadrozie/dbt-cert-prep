@@ -32,6 +32,13 @@ Written 20 Nov 2026 after local drills. My words, reviewed and corrected.
 - `--state` has two jobs: baseline for `state:modified`, and address book for defer.
 - `--empty` is a separate flag: inputs are read with 0 rows, so it validates SQL and joins only. `not_null` and `unique` pass on empty tables without proving anything, so it is not a data check. Cost is near zero, not zero.
 
+**1.1. Built or borrowed (`state:modified+ --defer`)**
+1. Selected → **built**.
+2. Not selected → **borrowed** (deferred), if my schema does not have it.
+3. A new model → **selected** by `state:modified`, so it does not need to exist in prod.
+
+Tested 1 Dec 2026 in a throwaway project: replacing a model, or adding one in the middle of the chain, built fine. `-s <child> --defer` alone failed, because the new parent was neither selected nor in prod.
+
 **1.2. Node**
 A node is one resource in the DAG: model, test, seed, snapshot, source, semantic model. `state:`, `--defer` and `dbt ls` all work on nodes, identified by `unique_id` (e.g. `model.dbt_cert_prep.dim_food`).
 
