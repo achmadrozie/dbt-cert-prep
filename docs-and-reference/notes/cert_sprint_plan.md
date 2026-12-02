@@ -9,13 +9,16 @@ dbt Analytics Engineering Certification (dbt Core 1.11). Written 1 Dec, after M4
 - Plan: [Exam facts](#exam-facts) · [Daily plan](#daily-plan) · [Extra topics](#extra-topics-from-a-passers-post-added-1-dec) · [Rationale](#rationale) · [Baseline setup](#baseline-re-take-tue-1-dec) · [Gate](#gate-decide-fri-4-dec) · [Practice sources](#practice-sources) · [Drill format](#drill-format-about-75-min) · [Rules](#rules)
 - Results: [Drill log](#drill-log) (grows daily; newest at the bottom)
   - [Tue 1 Dec: baseline](#tue-1-dec-baseline-125--20)
+  - [Wed 2 Dec: Drill 2](#wed-2-dec-drill-2-d1--documentation-165--20)
 
 ## Exam facts
 
 | Label | Item |
 | --- | --- |
 | Fact | 65 questions, 2 hours, pass at 65%, $200, version 1.11 (official exam page, seen through a search summary on 1 Dec) |
-| Unknown | Question formats and domain weights: the official study guide was too large to fetch. Read it yourself on Wed. |
+| Fact | Question formats (official v1.11 study guide, seen through a search summary on 2 Dec, PDF not read by me): multiple-choice, fill-in-the-blank, matching, hotspot, build list, DOMC. The guide says its sample questions do not show every format. |
+| Hypothesis | Multiple select (pick 2-3, count stated) appears on the exam: third-party source only. |
+| Unknown | Domain weights, and which formats appear how often. Read the study guide myself. |
 | Unknown | Reschedule and retake rules: not stated in the certification terms. Check on the booking page before paying. |
 
 ## Daily plan
@@ -140,3 +143,40 @@ Full marks: 4, 5, 7, 8, 9, 10, 12, 14, 15, 16.
 - My answer: downstream would error right away; without `latest_version`, dbt resolves to the newest version (v2).
 - Right: with no `latest_version`, the highest version number wins, so unpinned `ref()`s go to v2.
 - Sharper: only **unpinned** refs move; refs pinned with `v=1` are unaffected. Moved refs break only if they depend on what changed (for example a renamed column). Keeping `latest_version: 1` makes v2 a prerelease that consumers test by pinning `v=2`.
+
+### Wed 2 Dec: Drill 2, D1 + documentation (16.5 / 20)
+
+20 questions, closed book, one at a time, answer plus confidence 1-3. Mix: 10 single choice, 5 multiple select, 2 matching, 1 build list, 2 fill-in. Graded by Claude. AI-written and on topics studied the same day, so it is a gap finder, not comparable with the baseline (D1 1/5) and not a gate score.
+
+#### Miss log
+
+| Q | Answer (conf) | Corrected model |
+| --- | --- | --- |
+| 1 | A (3) | `merge` without `unique_key` does not error: it behaves like append, so a lookback re-reads old rows and duplicates them. Same bug as `dim_restaurant` (297,082 rows) and baseline Q1. |
+| 14 | A (3) | `execute` is already true at compile, so `run_query` hits the warehouse on `dbt compile`. Compile is not "no warehouse". |
+| 18 | D (2) | Python models support only `table` and `incremental`. Already in my A3 p1: recall problem, not a notes gap. |
+| 19 | A, D, E (2) | Correct: A, C, D. Microbatch needs `event_time`, needs no `is_incremental()` block (in my M2 notes), backfills with `--event-time-start/-end`. Not tied to `merge`; the per-batch mechanism varies by adapter (Hypothesis, docs not checked). |
+
+Q10: concept right, but the folder is `target/compiled/` (I wrote "compile"). Spelling counts on fill-in.
+
+#### Correct but shaky (review anyway)
+
+| Q | Topic | Why |
+| --- | --- | --- |
+| 17 | Hooks: `on-run-end` vs `post-hook` | conf 1, guessed from the name. Material: A3 Jinja p3, "Hooks" box. |
+| 7 | `grants` config | conf 1 on the grants statement. Try one `grants` on a real model. |
+| 6 | Doc block syntax | conf 2, by elimination. |
+| 12 | Microbatch (matching) | conf 1. |
+
+#### Patterns
+
+- Two wrong at confidence 3 (Q1, Q14): the dangerous kind. Q14 shows the "compile never touches the warehouse" belief is still there.
+- Q18 and Q19 are already correct in my own notes: recall, not understanding.
+
+#### Follow-ups
+
+- [ ] Test `run_query` at compile: a macro that logs `run_query('select count(*) ...')`, run `dbt compile -s <model>`, see the number.
+- [ ] Re-read the Q1 miss against `unique_key` in A3 p2.
+- [ ] One real `grants` config; re-read hooks box (A3 Jinja p3).
+- [x] `dbt docs generate` and `dbt docs serve` run once for real (2 Dec).
+- Next drill: follow the real exam composition (weights from the study guide), not topics just learned. Needs the study guide read first.

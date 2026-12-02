@@ -4,6 +4,124 @@ For: Rozie · Built on your Notion notes "DBT - Materialization" (Nov 2025) · C
 Length: about 6 A4 pages. Read one page at a time; each page stands on its own.
 Companion: "dbt Snapshots and SCD: A Reading Guide" (history of changing rows; snapshots are not a materialization, so they live in their own guide).
 
+## My notes (read this first)
+
+My own recap, moved here on 2 Dec from `incremental_proof.md` (M2.0) and from the end of this guide. Lines tagged "corrected 2 Dec" were fixed by Claude.
+
+### Materialization
+- What? Materializatiom act as a strategy to develop and maintain our data warehouse storaging process
+  1. Why I called it as a strategy? because through correct materialization - we can not only reduce the cost but also make the consumption layer is efficient
+     1. we state all as a table - make our storage in data warehouse become costly - while when we state all models as a 'view' we can make the consumption layer not-effective (long time process)
+     2. Here is the materialization come: we can make a strategy to achieve 2 condition in 1 way: effective (fast to be consumed in consumption layer) and efficient (cheap or cost effective - compared to above)
+  2. 5 materialization that available on materialization (primarily 2: table and view ):
+
+      1. Table
+          - Data object is presenced into the warehouse,
+          - Exist on data warehouse (queryable) 
+          - Fit for consumption layer - fast to be conusumed (since the data object was ready) - 
+          - Not fit for continuosly-growing data since the cost would get expensive along the time.
+      2. View
+          - Only the query is saved; the result is recomputed every time the view is read (corrected 2 Dec: not "created every time the model is executed")
+          - Exist on data warehouse (queryable)
+          - Fit for upstream layer on the data-warehouse
+      3. Ephemeral
+          - Never built as an object: dbt pastes its SQL into the calling models as a CTE (corrected 2 Dec: not "created every time")
+          - The difference with the view is the output is not queryable / not available on data warehouse
+      4. Incemental
+          - Similar with table materialization
+          - Exist on data warehouse (queryable)
+          - Fit for consumption layer (faster since the data was ready)
+          - Fit (cost effective compared to table) for continuously growing data such as event-data with late-data arrival conditions (e.g. last 3 or x days)
+          
+          - Some important part under incremental (I know it's part of incremental - but I only remember these 2)
+            1. **`incremental_strategy`**
+              - `merge`: 
+                - Period is defined on is_incremental
+                - Once there is a matched `unique_key` -> update the target data
+                - Once there is unmatched `unique_key` -> insert the data into the target
+              - `delete+insert`: delete the target rows whose `unique_key` appears in the new batch, then insert the whole batch (corrected 2 Dec)
+              - `append`: we just insert the data based on certained date column - Fit for non-lookback and immutable data
+                - Period is defined on is_incremental() 
+                - Fit for immutable data
+                - Can still capture late data arrival with correct strategy (focused on `loaded_at` or `ingested_at` instead of `max(event_ts)`)
+              -  `microbatch` : 
+                - dbt splits the data into batches by `event_time` and `batch_size` (e.g. 1 day per batch) and runs one query per batch
+                - no `is_incremental()` and no `unique_key` needed - each batch just replaces its own time slice
+                - CLI flags for partial backfill: `--event-time-start` and `--event-time-end`
+                - pros: backfill and retry per batch (safer than one big full-refresh; a failed batch can be retried alone)
+                - Unknown: how dbt-duckdb implements it (not tested)
+              - `insert_overwrite`:
+                - change all date within partition
+                - cons: the data that is not change within partition might be deleted - even the data is still valid
+                - much more effective since it's logic wise is simpler
+            2. **`on_schema_change`**
+              - `append_new_columns`:
+                - every new column added to the data model - data will be shown into the table within is_incremental time range.
+                - all deleted columns in data model would be still exist until the model is fully refreshed.
+                - pros: prone to less error since the data would still exist in downstream layer
+                - cons: the column is not represent the latest model - it might be a technical debt for the future once there is a deletion in data model but the table itself just fully refreshed
+              - `sync_all_columns`:
+                - every new column (add and update/delete) will be synced when the data building process happens
+                - pros: all columns represent latest data model
+                - cons: once there is deleted columnd in data model - it might generate error if there is a conumer in downstream layer
+              - `fail`:
+                - make the data building process fail once new column appears into the developed table
+                - fit if the table's schema need to be fully aware of every single change
+                - pros: any change much more awared
+                - cons: every change need intervention
+              - `ignore`: 
+                - skip/ deny new column added to current table until the table is full refreshed 
+                - pros: no overhead
+                - fit for: stable schema
+      5. Materialized View
+          - Similar with table and incremental: exist on data warehouse (queryable) and the data is ready to be consumed
+          - The difference: the warehouse itself keeps it up to date (refresh is managed by the warehouse, not by my `is_incremental()` logic or `unique_key`)
+          - dbt only creates it from the model SQL (and decides what to do when its config changes)
+          - Fit: consumption layer where the query is simple enough for the warehouse to refresh automatically
+          - Limits (Docs, recall): only some adapters support it, and the SQL allowed is restricted. Unknown: whether dbt-duckdb supports it (not tested)
+
+  3. How it configure?
+    1. First option- and it's recommended (DRY): we can configure directly by dbt_project.yml and categorized based on schema (e.g. staging:view, intermediate:view, core: incremental, etc.)
+    2. Second- for certain needs/condition - per model: `{{ config(materialized='table') }}` at the top of the `.sql`, or `config: materialized: table` under the model in its `.yml` (corrected 2 Dec: syntax)
+  
+### Snapshot
+  1. What and Why
+    - What: A method to capture information change toward a column(s)
+    - Why we need it: cover a gap when the upstream doesn't equipped with cdc but we need to know data change between 2 runs (changes that happen and revert between 2 runs are not captured)
+      How in Bolt: in Bolt, this case is not relevant due to there is change-data-capture on the upstream, so every event was recorded
+  2. How:
+    0. Define in snapshots - under yml
+    1. Called through `dbt snapshot -s <snapshot_name>`: `-s` selects by resource name, not file name (corrected 2 Dec)
+    2. Only focus on existing and future data - Further, past data wouldn't be available.
+    3. 2 strategies:
+        - `check`: compare the defined columns (`check_cols`) of each row, matched by `unique_key`, with the latest snapshot row. Any difference -> close the old row (`dbt_valid_to`) and insert a new one. Use when there is no reliable `updated_at` (my case: `dim_restaurant_scd2`)
+        - `timestamp`: compare the row's `updated_at` with the one stored in the snapshot, per row (not one max for the whole table). Newer -> new version. Cheaper, but needs a trustworthy `updated_at`
+      
+      Answer to my earlier question: both strategies work per row (per `unique_key`), not per table.
+
+### audit_helper
+  1. What: a dbt package of macros to compare 2 data products (e.g. old vs rewritten model), especially for a migration/refactor
+  2. Why: when we rework a data model, we need proof that the result is still the same
+  3. How:
+      1. Add `dbt-labs/audit_helper` to `packages.yml`, run `dbt deps`
+      2. Write a one-line macro call in `analyses/`, run it with `dbt show -s <analysis name>`
+      3. Order matters: schema check first (`compare_relation_columns`), then row count (`compare_row_counts`), then value check (`compare_all_columns`)
+  4. On DuckDB: `compare_and_classify_relation_rows` failed, so I used plain `EXCEPT` as fallback. Details in `incremental_proof.md` section 6.
+
+### Extra points
+1. dbt run --full-refresh itu sahabatannya sama is_incremental()
+    1. karna ketika kita bikin dbt run - dengan materialized = 'table', it means that we will rebuild the entire table anw. The benefit of incremental model would not be utilized once we use the table or build the table since the begining
+2. ephemeral vs view -> main difference is on would we show the model to the data warehouse or not.
+3. `on_schema_change`: reflection from my time at Bolt (Hypothesis, from memory)
+    1. I recall the team used `append_new_columns` or `sync_all_columns`. Leaning `append_new_columns` (about 60:40, unverified). I did not note the exact config
+    2. Clues for the lean: we rarely deleted columns, and unused columns were left in place (the model was an OBT with many consumers). The difference between the two settings only shows when a column is removed or its type changes, so these clues are weak evidence
+    3. I recall it was not `ignore` or `fail`
+    4. AE said running the full refresh later is fine, and I agreed. This matches the pattern: add the new column first, backfill old rows later with `--full-refresh`
+    5. Caveat: "safe" depends on table size; a full refresh of a large fact table can be slow and costly
+    6. Questions that would settle it if I remember: did a renamed column leave the old column behind (append) or remove it (sync)? Did a column type change apply without a full refresh (sync)?
+
+---
+
 ## Outline
 
 1. The big picture: what a materialization is, the five types, where to set it
@@ -593,15 +711,3 @@ Questions 1 to 3 will tell us whether the mental model is stable before M2 build
 - [dbt docs: DuckDB configurations](https://docs.getdbt.com/reference/resource-configs/duckdb-configs)
 - Your Notion notes: DBT - Materialization (Nov 2025)
 - Items marked Hypothesis or Unknown were not verified; check them before relying on them.
-
-### Personal learning Notes/ interesting point
-1. dbt run --full-refresh itu sahabatannya sama is_incremental()
-    1. karna ketika kita bikin dbt run - dengan materialized = 'table', it means that we will rebuild the entire table anw. The benefit of incremental model would not be utilized once we use the table or build the table since the begining
-2. ephemeral vs view -> main difference is on would we show the model to the data warehouse or not.
-3. `on_schema_change`: reflection from my time at Bolt (Hypothesis, from memory)
-    1. I recall the team used `append_new_columns` or `sync_all_columns`. Leaning `append_new_columns` (about 60:40, unverified). I did not note the exact config
-    2. Clues for the lean: we rarely deleted columns, and unused columns were left in place (the model was an OBT with many consumers). The difference between the two settings only shows when a column is removed or its type changes, so these clues are weak evidence
-    3. I recall it was not `ignore` or `fail`
-    4. AE said running the full refresh later is fine, and I agreed. This matches the pattern: add the new column first, backfill old rows later with `--full-refresh`
-    5. Caveat: "safe" depends on table size; a full refresh of a large fact table can be slow and costly
-    6. Questions that would settle it if I remember: did a renamed column leave the old column behind (append) or remove it (sync)? Did a column type change apply without a full refresh (sync)?

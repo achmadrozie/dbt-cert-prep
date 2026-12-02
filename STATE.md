@@ -1,6 +1,6 @@
 # STATE
 
-Last updated: 2026-12-01
+Last updated: 2026-12-02
 
 ## Where I am
 - **M4 Governance closed** (PR #2 merged 1 Dec, CI green): contracts + constraints, versions + deprecation, `--state` breaking-change demo (local), group + private model, one practice exposure. M3 closed (PR #1 merged 27 Nov). Next: M6 cert sprint.
@@ -19,7 +19,9 @@ Last updated: 2026-12-01
 - Proposed, not yet confirmed: exam Tue 8 Dec instead of Mon 7. Gate decision Fri 4 Dec (both practice tests >=75%, else shift one week).
 
 ## Next action (just one)
-- [ ] Wed 2 Dec: Drill 2 (D1 + documentation), starting from the misses in the Drill log in `docs-and-reference/notes/cert_sprint_plan.md` (baseline 1 Dec: 12.5/20; weakest D1 1/5 and documentation 0.5/2). Also read the study guide and book the exam.
+- [ ] Read the official study guide (domain weights, question formats) and book the exam. Still open from Wed morning; the next drill depends on the weights.
+- Then Thu 3 Dec: Practice test 1 (plan in `docs-and-reference/notes/cert_sprint_plan.md`). Gate decision Fri 4 Dec.
+- Review list from Drill 2 (misses Q1, Q14, Q18, Q19 plus shaky hooks, grants, doc blocks, microbatch): in the Drill log.
 - Practice questions written by an AI can be wrong: reproduce or check the docs when one looks odd.
 - Sat light/off, Sun off.
 
@@ -57,6 +59,7 @@ Last updated: 2026-12-01
 - OMSA Spring 2027 (class starts 11 Jan 2027): finish the cert before that.
 
 ## Short log
+- 2026-12-02: Drill 2 done, 16.5/20 (20 questions, mixed formats; gap finder, not gate). Wrong at confidence 3: `merge` without `unique_key` (Q1), `execute` true at compile (Q14). Misses and review list in the Drill log. Also: A3 CI/CD restructured (5 pages) and A3 materialization/snapshots/Jinja extended (Jinja p3 in progress); M2 notes tidied (my notes now at the top of `dbt-materialization-reading.md`, `incremental_proof.md` = proof only, versions stub deleted). Exam formats: 6 listed in the official guide (seen via search summary). Pending local tests: `--empty` with `--defer`, clone on DuckDB (view?), exit code of `dbt clone` with empty selection, data tests on empty tables, `run_query` at compile. Booking and study guide still open.
 - 2026-12-01 (late): Clone/defer check 3/5. Correct: clone source and destination, skip vs `--full-refresh`, old rows keep old logic. Missed: a parent already in `dev` is not deferred (unless `--favor-state`); defer never creates parent tables. Recheck both before Drill 2.
 - 2026-12-01 (evening): Reviewed clone vs defer. Clarified: clone creates objects under the same name in the target schema; `--defer` only redirects unselected parent refs; incremental runs do not recompute old rows after a logic change; `on_schema_change` has four values. Exercise questions 2 and 3 not done. Stopped to sleep. Other items in tonight's plan can move; next action unchanged.
 - 2026-12-01: M4 closed. Exposure added (`depends_on` without `ref()` parses but links nothing). Wrote my own M4 notes; mixed up contract and constraint at first, correct on the retest. Tested a model replacement with `state:modified+ --defer`: builds fine (a practice question said otherwise and was wrong).
