@@ -597,3 +597,25 @@ It builds nothing by itself and checks nothing about the app. **Common mistake:*
 [Model contracts](https://docs.getdbt.com/docs/mesh/govern/model-contracts) · [Constraints](https://docs.getdbt.com/reference/resource-properties/constraints) · [Model versions](https://docs.getdbt.com/docs/mesh/govern/model-versions) · [deprecation_date](https://docs.getdbt.com/reference/resource-properties/deprecation_date) · [Model access](https://docs.getdbt.com/docs/mesh/govern/model-access) · [Groups](https://docs.getdbt.com/docs/build/groups) · [Exposures](https://docs.getdbt.com/docs/build/exposures)
 
 The docs pages do not state clearly which dbt version they show. The exam targets Core 1.11; re-check details there.
+
+
+---
+
+## Grants (Warehouse Permissions)
+
+- **What:** `grants` configures **data warehouse privileges** (such as `select`) on the table or view that dbt creates.
+- **Grants vs Access:**
+  - `grants` = who in the **warehouse** (roles/users) can `SELECT` the built relation.
+  - `access` (`public` / `protected` / `private`) = which **dbt models** can `ref()` the model.
+- **How to configure:**
+  - In model YAML (`config:`):
+    ```yaml
+    models:
+      - name: fct_orders
+        config:
+          grants:
+            select: ['bi_reporter']
+    ```
+  - Or in `dbt_project.yml` (`+grants:`) or in SQL (`{{ config(grants={'select': ['bi_reporter']}) }}`).
+- **Where roles/users live:** Roles like `bi_reporter` are created **one-time in the data warehouse** (e.g., `CREATE ROLE` in Snowflake/Postgres or IAM group in BigQuery), not in dbt.
+- **Why dbt re-applies `grants` on every run:** When dbt rebuilds a `table` model (drop/replace), warehouse permissions can be wiped. Having `grants:` in dbt ensures `GRANT SELECT ...` is automatically re-applied after every `dbt run` / `dbt build`.

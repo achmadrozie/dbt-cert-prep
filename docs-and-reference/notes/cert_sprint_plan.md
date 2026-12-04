@@ -11,6 +11,7 @@ dbt Analytics Engineering Certification (dbt Core 1.11). Written 1 Dec, after M4
   - [Tue 1 Dec: baseline](#tue-1-dec-baseline-125--20)
   - [Wed 2 Dec: Drill 2](#wed-2-dec-drill-2-d1--documentation-165--20)
   - [Thu 3 Dec: Drill 3](#thu-3-dec-drill-3-official-topics-1675--19)
+  - [Fri 4 Dec: Topic 01 drill](#fri-4-dec-topic-01-drill-25--28)
 
 ## Exam facts
 
@@ -259,3 +260,22 @@ Q14: line 12 right (confidence 1): `to:` and `field:` must be nested under `rela
 - [ ] Write one custom generic test in `tests/generic/` and attach it to a column (no package).
 - [ ] Restore `unique_key` in `fact_order_v2.sql`, `dbt run -s fact_order --full-refresh`, check `n = d`.
 - [ ] Optional: `result:error+ --state prev_run/` and `--sample="3 days"` on the repo (syntax from memory, Hypothesis).
+
+
+### Fri 4 Dec: Topic 01 drill (25 / 28)
+
+Topic 01 only (Part A: 13 / 15, Part B: 12 / 13), plus a 5-question Python models mini-drill (4 / 5). Closed book, one question at a time, answer plus confidence 1-3.
+
+#### Miss log
+
+| Part / Q | Sub-topic | Answer (conf) | Corrected model |
+| --- | --- | --- | --- |
+| Part A Q10 | Packages | `A` (1) | Package macros require the package namespace prefix: `{{ dbt_utils.generate_surrogate_key(...) }}`. |
+| Part A Q12 | `source()` | `stripe.payments` (2) | Question asked for the Jinja expression in `.sql`: `{{ source('stripe', 'payments') }}` (not the compiled SQL output). |
+| Part B Q5 | Microbatch | `A, D` (2) | Correct: `A, B`. Microbatch needs `event_time`, needs no `is_incremental()` block, and **supports** partial backfill via `--event-time-start` / `--event-time-end`. |
+| Python Q1 | Python models | `A` (1) | Python models execute on the **warehouse compute platform** (Snowpark, Dataproc, Databricks), not on the local machine. |
+
+#### Reminders / notes added
+- Added 1-page Python models reference: `docs-and-reference/M2 - Materialization/dbt-python-models-1page.md` (pushed to `main`).
+- Added `grants` section to `docs-and-reference/M4 - Governance/dbt-governance-reading.md`.
+- Review snapshots (`strategy: check` vs `timestamp`) before Mon 7 Dec practice test.
