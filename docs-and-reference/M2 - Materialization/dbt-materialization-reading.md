@@ -44,12 +44,12 @@ My own recap, moved here on 2 Dec from `incremental_proof.md` (M2.0) and from th
                 - Period is defined on is_incremental() 
                 - Fit for immutable data
                 - Can still capture late data arrival with correct strategy (focused on `loaded_at` or `ingested_at` instead of `max(event_ts)`)
-              -  `microbatch` : 
-                - dbt splits the data into batches by `event_time` and `batch_size` (e.g. 1 day per batch) and runs one query per batch
+              -  `microbatch`: dbt splits the data into batches by `event_time` and `batch_size` (e.g. 1 day per batch) and runs one query per batch
                 - no `is_incremental()` and no `unique_key` needed - each batch just replaces its own time slice
                 - CLI flags for partial backfill: `--event-time-start` and `--event-time-end`
                 - pros: backfill and retry per batch (safer than one big full-refresh; a failed batch can be retried alone)
                 - Unknown: how dbt-duckdb implements it (not tested)
+
               - `insert_overwrite`:
                 - change all date within partition
                 - cons: the data that is not change within partition might be deleted - even the data is still valid
@@ -119,6 +119,14 @@ My own recap, moved here on 2 Dec from `incremental_proof.md` (M2.0) and from th
     4. AE said running the full refresh later is fine, and I agreed. This matches the pattern: add the new column first, backfill old rows later with `--full-refresh`
     5. Caveat: "safe" depends on table size; a full refresh of a large fact table can be slow and costly
     6. Questions that would settle it if I remember: did a renamed column leave the old column behind (append) or remove it (sync)? Did a column type change apply without a full refresh (sync)?
+
+### Lessons from running it myself (3 Dec)
+
+1. `merge` without `unique_key` does not error. It behaves like append (observed on dbt-duckdb 1.10; other adapters: Hypothesis). I removed `unique_key` from `fact_order_v2`, ran `dbt run`, and got `PASS=2`. Then `count(*)` was 10,132,292 vs `count(distinct order_id)` 10,000,000: 132,292 duplicates from the 3-day lookback window.
+2. `dbt run` does not run tests. The `unique` test in YAML only runs with `dbt test` or `dbt build`, after the model is already written, and it does not roll anything back. A test is an alarm, not a fence. Green `dbt run` only means the SQL ran, not that the data is right.
+3. Compile can reach the warehouse, but only if something in the model or a macro asks it (`run_query`, introspective macros). Read-only unless the macro runs DDL. `target/compiled/` shows the rendered SQL and the effect of the result, not the query that was sent. To see the query: `logs/dbt.log` or `dbt --debug compile`. Not tested by me yet (Hypothesis).
+4. Which file shows what: `target/compiled/` = the rendered select, `target/run/` = the statement sent (`insert` vs `merge ... on`), `run_results.json` = status, timing, rows.
+5. `is_incremental()` shows up in compiled SQL as the `WHERE` block (true) or its absence (false). `{{ this }}` is only text at compile; the subquery runs at execute.
 
 ---
 

@@ -1,6 +1,14 @@
 # STATE
 
-Last updated: 2026-12-02
+Last updated: 2026-12-04
+
+## Update 3-4 Dec
+- Read the official study guide: 7 topics, no published weights. Topic scoreboard and drill log are in `docs-and-reference/notes/cert_sprint_plan.md`.
+- Drill 3 (3 Dec): 16.75/19. Reproduced the merge-without-`unique_key` duplicates and fixed it (`dev.fact_order` rebuilt, n=d=10M).
+- Exam date decision (supersedes the "Next action" below): Mon 7 Dec practice test; if >= 75%, pay and book Thu 10 Dec (Fri 11 fallback). Policy conflict on reschedule/refund noted in the plan.
+- Fri 4 Dec: final-round interview. Sat light, Sun off.
+- Next drill: Topic 01 (Part A then Part B), to be run in another tool. Context: `docs-and-reference/notes/topic01_drill_handoff.md`.
+- Parked: `--sample` unproven in repo (`event_time` was added to `int_order_base.yml` for the test; revert if unused); `run_query` at compile; freshness on a real source; custom generic test; the Daily plan table in the cert plan is stale.
 
 ## Where I am
 - **M4 Governance closed** (PR #2 merged 1 Dec, CI green): contracts + constraints, versions + deprecation, `--state` breaking-change demo (local), group + private model, one practice exposure. M3 closed (PR #1 merged 27 Nov). Next: M6 cert sprint.

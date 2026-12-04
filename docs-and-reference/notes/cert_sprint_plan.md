@@ -6,20 +6,69 @@ dbt Analytics Engineering Certification (dbt Core 1.11). Written 1 Dec, after M4
 
 ## Outline
 
-- Plan: [Exam facts](#exam-facts) · [Daily plan](#daily-plan) · [Extra topics](#extra-topics-from-a-passers-post-added-1-dec) · [Rationale](#rationale) · [Baseline setup](#baseline-re-take-tue-1-dec) · [Gate](#gate-decide-fri-4-dec) · [Practice sources](#practice-sources) · [Drill format](#drill-format-about-75-min) · [Rules](#rules)
+- Plan: [Exam facts](#exam-facts) · [Topic map and scoreboard](#topic-map-and-scoreboard) · [Daily plan](#daily-plan) · [Extra topics](#extra-topics-from-a-passers-post-added-1-dec) · [Rationale](#rationale) · [Baseline setup](#baseline-re-take-tue-1-dec) · [Gate](#gate-decide-fri-4-dec) · [Practice sources](#practice-sources) · [Drill format](#drill-format-about-75-min) · [Rules](#rules)
 - Results: [Drill log](#drill-log) (grows daily; newest at the bottom)
   - [Tue 1 Dec: baseline](#tue-1-dec-baseline-125--20)
   - [Wed 2 Dec: Drill 2](#wed-2-dec-drill-2-d1--documentation-165--20)
+  - [Thu 3 Dec: Drill 3](#thu-3-dec-drill-3-official-topics-1675--19)
 
 ## Exam facts
 
+Source: the official study guide PDF, "updated for dbt Core 1.11", read 3 Dec (text extracted from my downloaded copy, pages 1-16 of 22).
+
 | Label | Item |
 | --- | --- |
-| Fact | 65 questions, 2 hours, pass at 65%, $200, version 1.11 (official exam page, seen through a search summary on 1 Dec) |
-| Fact | Question formats (official v1.11 study guide, seen through a search summary on 2 Dec, PDF not read by me): multiple-choice, fill-in-the-blank, matching, hotspot, build list, DOMC. The guide says its sample questions do not show every format. |
+| Fact | 65 questions, 2 hours, online proctored, pass at 65% or higher, $200 (each retake too), English and Japanese, valid 2 years, not open book. |
+| Fact | Scoring: 1 point per correct answer, all questions weighted equally. An undisclosed number of unscored questions is mixed in and cannot be told apart. |
+| Conflict | Study guide p.4 says reschedule or cancel on Talview without penalty up to 24 hours before the exam, no refund for no-shows. The Talview payment page (seen 3 Dec) says rescheduling "may incur a fee depending on how close it is to your scheduled slot" and cancellation "may be eligible for a partial refund", fees subject to change. Treat the payment page as the stricter, more current one: assume rescheduling can cost money. Pay first, then book the slot. |
+| Fact | Formats listed: multiple-choice, fill-in-the-blank, matching, hotspot, build list, DOMC. The guide says its samples do not show every format. The 9 samples I read are all multiple-choice. |
+| Fact | **7 topics, no percentage weights are published in the guide.** 01 Developing and optimizing dbt models; 02 Managing dbt models governance; 03 Debugging data modeling errors; 04 Troubleshooting and optimizing dbt pipelines; 05 Implementing dbt tests; 06 Implementing and maintaining external dependencies; 07 Leveraging the dbt state. |
+| Fact | Documentation is **not** its own topic in 1.11. Only trace: "commands such as build, run, test, docs, show, snapshot, and seed" under 01. Exposures sit under 06. |
 | Hypothesis | Multiple select (pick 2-3, count stated) appears on the exam: third-party source only. |
-| Unknown | Domain weights, and which formats appear how often. Read the study guide myself. |
-| Unknown | Reschedule and retake rules: not stated in the certification terms. Check on the booking page before paying. |
+| Unverified | A pasted cheat sheet (source unknown, 3 Dec) lists 8 topics with weights (29/18/13/12/10/8/6/4). It does not match the 7 topics above and the official guide gives no weights, so ignore its numbers. |
+| Unknown | How many questions each topic gets. Since all questions weigh the same and no weights exist, treat topic 01 (longest sub-topic list, 14 items) as the biggest by list length only. |
+
+### Topic outline (official, 1.11)
+
+| # | Topic | Sub-topics (short) |
+| --- | --- | --- |
+| 01 | Developing and optimizing models | raw object dependencies; core materializations; modularity and DRY; `build`, `run`, `test`, `docs`, `show`, `snapshot`, `seed`; clean DAGs; configs in `dbt_project.yml`; packages; Python models; `grants`; snapshots in YAML; optimal incremental strategy; `--empty`; `--sample`; microbatch |
+| 02 | Governance | contracts; versions and deprecation; constraints in YAML |
+| 03 | Debugging | logged errors; compiled code; `.yml` compilation errors; fix and test before merging; behavior flags |
+| 04 | Pipelines | failure points in the DAG; `dbt clone` |
+| 05 | Tests | generic, singular, custom, custom generic, unit tests; testing assumptions; tests in the workflow |
+| 06 | External dependencies | exposures; source freshness |
+| 07 | State | state and state selection; `dbt retry` |
+
+Sample questions in the guide touch: test `where` on incremental data, incremental fit (append-only, large), `git pull`, `ref()` vs `source()` for build order, sources per database+schema, `1+my_model`, `--empty` with a unique test passing, check constraint + contract needing `data_type`, and `build` skipping a model after a failed test.
+
+## Topic map and scoreboard
+
+Where each module sits in the 7 official topics (my mapping, 3 Dec). Study and drill per topic, not per module.
+
+| Exam topic | Comes from |
+| --- | --- |
+| 01 Develop and optimize | M2 (materializations, incremental, snapshots, `--empty` / `--sample`), Jinja and macros, packages, Python models, `grants`, docs commands |
+| 02 Governance | M4 |
+| 03 Debugging | scattered: `compiled` vs `run`, compile vs database errors, `execute`, YAML errors |
+| 04 Pipelines, 07 State | M3 |
+| 05 Tests, 06 External deps (exposures, freshness) | M1 |
+
+Scores per topic. 2-5 questions per topic is a gap signal, not a measurement. Baseline had "Documentation" as its own domain; the 1.11 guide does not, so it is folded into 01 here. AI-written questions, none counts toward the gate.
+
+| Topic | My notes (folder, file) | Baseline 1 Dec | Drill 2 (2 Dec) | Drill 3 (3 Dec) | Repeated misses / next |
+| --- | --- | --- | --- | --- | --- |
+| 01 Develop | • M2: `dbt-materialization-reading.md` ("My notes" at the top, "Lessons from running it myself")<br>• M2: `dbt-snapshots-scd-reading.md`<br>• M2: `incremental_proof.md`<br>• M2: A3 pages 1-5<br>• M0 Jinja: A3 pages 1-3 | 1.5 / 7 | 14.5 / 17 | 5.75 / 6 | Incremental without `unique_key` (fixed 3 Dec); Python models; `dbt show`; selector syntax |
+| 02 Governance | • M4: `dbt-governance-reading.md` ("My notes" at the top)<br>• M4: `m4_action_items.md` | 2 / 2 | (none) | 2 / 2 | Light review only |
+| 03 Debugging | • Scattered, no single file yet<br>• M0 Jinja: A3 page 3 (phases, `execute`)<br>• M2: `dbt-materialization-reading.md`, "Lessons from running it myself" (compiled vs run vs `run_results`) | 1 / 2 | 1 / 2 | 1 / 2 | `compiled` vs `run`, compile vs database error, debug order (diagnose before fixing), `run_query` at compile |
+| 04 Pipelines | • M3: `dbt-ci-cd-reading.md` ("My notes" at the top)<br>• M3: `dbt-state-defer-clone-reading.md` ("My notes" at the top)<br>• M3: A3 pages 1-4 + appendix<br>• M3: `m3_action_items.md`<br>• M3: `evidence - ci runner/` | 2 / 2 | 1 / 1 | 2 / 2 | Strong on exam-style questions |
+| 05 Tests | • M1: A3 pages 01-04 and 07 (png/html)<br>• M1: `m1_action_items.md` ("Personal Response M1")<br>• M1: `m1_testing_strategy.md` | 2.5 / 3 | (none) | 2.5 / 3 | **Custom generic test needs no package** (missed baseline Q11 and Drill 3 Q17) |
+| 06 External deps | • M1: A3 pages 05-06 (freshness)<br>• M1: `m1_action_items.md`<br>• M4: `dbt-governance-reading.md` (exposures) | 1.5 / 2 | (none) | 1.5 / 2 | **Freshness syntax** (`warn_after`/`error_after`/`loaded_at_field`; missed 3 Dec) |
+| 07 State | • M3: `dbt-state-defer-clone-reading.md` ("My notes" at the top)<br>• M3: A3 pages 1-4 | 2 / 2 | (none) | 2 / 2 | Strong on exam-style questions |
+
+Priority from this table: 05 + 06, then 03, then 01 (largest list of sub-topics), then light review of 02, 04, 07.
+
+**M3 (topics 04 + 07) caveat:** 4 / 4 on exam-style questions in three drills, but the 1 Dec clone/defer check was 3 / 5 (a parent already in `dev` is not deferred unless `--favor-state`; defer never creates parent tables). Exam-style is strong; the finer defer/clone details are not yet solid.
 
 ## Daily plan
 
@@ -175,8 +224,38 @@ Q10: concept right, but the folder is `target/compiled/` (I wrote "compile"). Sp
 
 #### Follow-ups
 
-- [ ] Test `run_query` at compile: a macro that logs `run_query('select count(*) ...')`, run `dbt compile -s <model>`, see the number.
+- [ ] Test `run_query` at compile: a macro that logs `run_query('select count(*) ...')`, then `dbt --debug compile -s <model>` and find the query in the output or `logs/dbt.log`. Not tested yet (Hypothesis). My compile of `fact_order` on 3 Dec had no `run_query`, so it did not prove anything.
+- [x] Q1 reproduced (3 Dec): removed `unique_key` from `fact_order_v2`, `dbt run` green, 10,132,292 rows vs 10,000,000 distinct `order_id` (132,292 duplicates). `dbt run` skips tests; the `unique` test only catches it on `dbt test` / `build`. Notes in `M2 - Materialization/dbt-materialization-reading.md`, "Lessons from running it myself".
+- [ ] Restore `unique_key` in `fact_order_v2.sql`, `dbt run -s fact_order --full-refresh`, check `n = d`.
 - [ ] Re-read the Q1 miss against `unique_key` in A3 p2.
 - [ ] One real `grants` config; re-read hooks box (A3 Jinja p3).
 - [x] `dbt docs generate` and `dbt docs serve` run once for real (2 Dec).
 - Next drill: follow the real exam composition (weights from the study guide), not topics just learned. Needs the study guide read first.
+
+### Thu 3 Dec: Drill 3, official topics (16.75 / 19)
+
+20 questions in the official format (scenario multiple-choice, multiple select, fill-in, matching, build list, DOMC, a text hotspot), spread over the 7 official topics, topic 01 heaviest. Closed book, answer plus confidence. **Q3 voided:** my question was flawed (the error `'stg_order' is undefined` is a Jinja undefined name, not a missing `ref()` model). Graded by Claude. Not a gate score.
+
+#### Miss log
+
+| Q | Topic | Answer | Corrected model |
+| --- | --- | --- | --- |
+| 6 | 06 | `warn_if`/`error_if`, `dbt source --freshness`, column unknown | `warn_after: {count: 12, period: hour}`, `error_after: {count: 24, period: hour}`, `loaded_at_field: _loaded_at`, command `dbt source freshness`. `warn_if`/`error_if` belong to tests (row counts). |
+| 11 | 03 | e, a, b, c, d (conf 3) | Order: E, B, C, A, D. Diagnose first (read output, compile, run compiled SQL in the warehouse), then fix, then re-run. |
+| 13 | 01 | 2-e | `dbt show` previews a model or inline query without materializing it (c). `docs generate` writes `catalog.json`. |
+| 17 | 05 | C + D | Correct: A + C. A custom generic test needs no package. Same miss as baseline Q11. |
+
+Q14: line 12 right (confidence 1): `to:` and `field:` must be nested under `relationships:`. Q3: compile error vs database error.
+
+#### Patterns
+
+- Confidence 1 answers were all right (Q14, Q15, Q19); the confident misses were Q11 and Q13 (2-e). Distrust the answer that feels certain.
+- Repeated: custom generic test (baseline Q11, Q17), freshness syntax.
+- Strong: 02, 04, 07 on exam-style questions.
+
+#### Follow-ups
+
+- [ ] Freshness: add `loaded_at_field` and `warn_after`/`error_after` to one real source, run `dbt source freshness`.
+- [ ] Write one custom generic test in `tests/generic/` and attach it to a column (no package).
+- [ ] Restore `unique_key` in `fact_order_v2.sql`, `dbt run -s fact_order --full-refresh`, check `n = d`.
+- [ ] Optional: `result:error+ --state prev_run/` and `--sample="3 days"` on the repo (syntax from memory, Hypothesis).
